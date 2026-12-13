@@ -124,8 +124,11 @@ export const projects: Project[] = [
     id: "govml",
     name: "govML",
     repo: "govML",
-    status: "building",
+    status: "live",
     group: "ml",
+    url: "https://govml.anselmlong.com",
+    blurb:
+      "An explorer for Singapore's open data: a semantic map of all 4,625 datasets on data.gov.sg, and a chart page for each of the 1,983 tables with series.",
   },
   {
     id: "six-seven",
@@ -457,6 +460,17 @@ export const projects: Project[] = [
     group: "web",
     url: "https://photos.anselmlong.com",
   },
+  {
+    id: "work",
+    name: "Freelance site",
+    repo: "work",
+    started: "2026-11",
+    status: "live",
+    group: "web",
+    url: "https://work.anselmlong.com",
+    blurb:
+      "Where I take on websites, custom software and AI automation for small businesses. Describe your business and a live demo suggests three things I could build for it.",
+  },
 
   // work, not on my GitHub
   {
@@ -511,6 +525,7 @@ export const hiddenRepos = new Set([
   "UltimateTicTacToeAI",
   "resiwash",
   "nuscc-bot-2627",
+  "impact",
 ]);
 
 /** Edges: [a, b, why they're related]. */
@@ -563,6 +578,8 @@ export const links: [string, string, string][] = [
   ["scallion", "kopitype", "asian-flavoured games"],
   ["scallion", "topout", "daily puzzles"],
   ["vbook", "nusphere", "first team projects"],
+  ["work", "portfolio", "sister sites"],
+  ["work", "photos", "its first case study"],
   ["nus-simulator", "confessit", "nus on the web"],
   ["nus-simulator", "kopitype", "singaporean games"],
 ];
