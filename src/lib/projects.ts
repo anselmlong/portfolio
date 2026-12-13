@@ -259,6 +259,17 @@ export const projects: Project[] = [
       "A Chrome extension that redesigns NUS EduRec in your browser: an overview with your GPA, degree progress and timetable, ⌘K search, vim keys and 19 themes. Read-only, and nothing leaves the browser.",
   },
   {
+    id: "nus-simulator",
+    name: "NUS Simulator",
+    repo: "nus-simulator",
+    started: "2026-12",
+    status: "live",
+    group: "nus",
+    url: "https://nus.anselmlong.com",
+    blurb:
+      "Kent Ridge and UTown in 3D at 1:1, built from OpenStreetMap and real elevation data. Walk, cycle or fly, ride the ISB buses on their real routes, and run into other players.",
+  },
+  {
     id: "cheatsheets",
     name: "Cheatsheets",
     repo: "cheatsheets",
@@ -552,4 +563,6 @@ export const links: [string, string, string][] = [
   ["scallion", "kopitype", "asian-flavoured games"],
   ["scallion", "topout", "daily puzzles"],
   ["vbook", "nusphere", "first team projects"],
+  ["nus-simulator", "confessit", "nus on the web"],
+  ["nus-simulator", "kopitype", "singaporean games"],
 ];
