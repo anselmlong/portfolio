@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./home.module.css";
 
-/** A launch video inside a reel frame: plays muted only while on screen, with a sound toggle that doesn't follow the frame's link. */
+/** A launch video inside a reel frame: its poster loads as it nears the screen, it plays muted only while on screen, with a sound toggle that doesn't follow the frame's link. */
 export function ReelVideo({
   src,
   poster,
@@ -15,6 +15,7 @@ export function ReelVideo({
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
     const v = ref.current;
@@ -27,7 +28,21 @@ export function ReelVideo({
       { threshold: 0.5 },
     );
     io.observe(v);
-    return () => io.disconnect();
+    // Browsers fetch every poster on the page straight away, however far down it is. Watch the section, not the video:
+    // the reel clips its frames, so one just off to the side would never count as near.
+    const nearing = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        setNear(true);
+        nearing.disconnect();
+      },
+      { rootMargin: "150% 0px" },
+    );
+    nearing.observe(v.closest("section") ?? v);
+    return () => {
+      io.disconnect();
+      nearing.disconnect();
+    };
   }, []);
 
   return (
@@ -36,7 +51,7 @@ export function ReelVideo({
         ref={ref}
         className={styles.reelVideo}
         src={src}
-        poster={poster}
+        poster={near ? poster : undefined}
         muted={muted}
         loop
         playsInline
