@@ -363,11 +363,10 @@ export const projects: Project[] = [
     id: "betaview",
     name: "BetaView",
     repo: "betaview",
-    status: "building",
+    status: "done",
     group: "climbing",
-    url: "https://betaview.vercel.app",
     blurb:
-      "Upload a bouldering video, get technique feedback like a coach in your pocket.",
+      "Upload a bouldering video, get technique feedback like a coach in your pocket. Retired in December 2026, when the analysis API was switched off.",
   },
   {
     id: "topout",
