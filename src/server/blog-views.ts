@@ -50,11 +50,23 @@ export async function getBlogViewCount(slug: string) {
 }
 
 export async function getBlogViewCounts(slugs: string[]) {
-  const entries = await Promise.all(
-    slugs.map(async (slug) => [slug, await getBlogViewCount(slug)] as const),
-  );
+  if (slugs.length === 0) {
+    return new Map<string, number | null>();
+  }
 
-  return new Map(entries);
+  try {
+    const kv = await getKvClient();
+    if (!kv) {
+      return new Map(slugs.map((slug) => [slug, null] as const));
+    }
+
+    const values = await kv.mget<unknown[]>(...slugs.map(viewKey));
+    return new Map(
+      slugs.map((slug, i) => [slug, normalizeCount(values[i]) ?? 0] as const),
+    );
+  } catch {
+    return new Map(slugs.map((slug) => [slug, null] as const));
+  }
 }
 
 export async function recordBlogView(slug: string) {
