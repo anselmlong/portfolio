@@ -235,7 +235,12 @@ function enhanceHtmlContent(html: string): string {
     })
     .replace(/<\/table>/g, "</table></div>");
 
-  return wrappedTables;
+  return wrappedTables.replace(/<img\b([^>]*?)(\s*\/?)>/gi, (_match, rawAttrs: string, close: string) => {
+    let attrs = rawAttrs;
+    if (!/\bloading\s*=/i.test(attrs)) attrs += ' loading="lazy"';
+    if (!/\bdecoding\s*=/i.test(attrs)) attrs += ' decoding="async"';
+    return `<img${attrs}${close}>`;
+  });
 }
 
 function rewriteRelativeImagePaths(markdown: string, slug: string): string {
