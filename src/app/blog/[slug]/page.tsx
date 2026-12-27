@@ -4,9 +4,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BlogViewBeacon } from "~/app/blog/_components/BlogViewBeacon";
 import { PostReader } from "~/app/blog/_components/PostReader";
-import { getAllBlogSlugs } from "~/lib/blog";
-import { api } from "~/trpc/server";
+import { getAllBlogPosts, getAllBlogSlugs, getBlogPost } from "~/lib/blog";
+import { getBlogViewCount } from "~/server/blog-views";
 import styles from "../blog.module.css";
+
+// Served from the CDN and refreshed hourly. Reading posts straight from disk
+// avoids request headers and auth lookups, while BlogViewBeacon still records
+// and updates the live view count on visit.
+export const revalidate = 3600;
+
+const VALID_SLUG = /^[a-z0-9-]+$/;
+
+async function loadPost(slug: string) {
+  if (!VALID_SLUG.test(slug)) return null;
+  return getBlogPost(slug);
+}
 
 export async function generateStaticParams() {
   const slugs = getAllBlogSlugs();
@@ -19,7 +31,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await api.blog.bySlug({ slug });
+  const post = await loadPost(slug);
 
   if (!post) return {};
 
@@ -69,10 +81,11 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await api.blog.bySlug({ slug });
+  const post = await loadPost(slug);
   if (!post) notFound();
 
-  const all = await api.blog.list();
+  const viewCount = await getBlogViewCount(post.slug);
+  const all = getAllBlogPosts();
   const index = all.findIndex((p) => p.slug === post.slug);
   const next = all[index + 1] ?? all[0];
   const toc = contents(post.content);
@@ -95,10 +108,7 @@ export default async function BlogPostPage({
           <div className={`${styles.metaRow} ${styles.mono}`}>
             <time dateTime={post.date}>{date}</time>
             <span>{post.readingTime}</span>
-            <BlogViewBeacon
-              slug={post.slug}
-              initialViewCount={post.viewCount}
-            />
+            <BlogViewBeacon slug={post.slug} initialViewCount={viewCount} />
             {(post.tags ?? []).map((t) => (
               <Link
                 key={t}

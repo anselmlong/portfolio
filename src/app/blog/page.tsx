@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
-import { api } from "~/trpc/server";
+import { getAllBlogPosts } from "~/lib/blog";
 import BlogIndex from "./_components/BlogIndex";
+
+// Served from the CDN and refreshed hourly. Posts are read straight from disk:
+// api.blog.list() reads request headers and the view-count store, neither of
+// which the index uses.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "blog",
@@ -18,8 +23,8 @@ export const metadata: Metadata = {
 /** The post pinned above the list. */
 const featuredSlug = "almost-anselm";
 
-export default async function BlogPage() {
-  const posts = await api.blog.list();
+export default function BlogPage() {
+  const posts = getAllBlogPosts();
   const featured = posts.find((p) => p.slug === featuredSlug) ?? posts[0];
 
   return <BlogIndex posts={posts} featured={featured ?? null} />;
